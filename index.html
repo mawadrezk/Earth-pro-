@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Earth Pro 3D | Eng: Mohamed Kandiel</title>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.css" rel="stylesheet" />
+<link href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.4.2/mapbox-gl-draw.css" rel="stylesheet" />
+<link href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.css" rel="stylesheet" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="map"></div>
+<div id="geocoder"></div>
+
+<div class="profile-card" id="profileCard">
+  <div class="profile-img-wrap">
+    <img id="profileImg" src="profile.jpg" alt="MK" class="profile-img">
+  </div>
+  <div class="profile-info">
+    <div class="profile-name">Eng: Mohamed Kandiel</div>
+    <div class="profile-role">GIS Engineer 🌍</div>
+  </div>
+  <div class="profile-badge">PRO</div>
+</div>
+
+<button id="langBtn">EN 🇺🇸</button>
+<button id="layersToggleBtn">☰ الطبقات</button>
+
+<div class="top-controls">
+  <button id="btnTilt">لف 45° 🔄</button>
+  <button id="btn2D" class="active">مسطح 2D 🗺️</button>
+  <button id="btn3D">مباني 3D 🏙️</button>
+  <button id="btnText">كتابة ✍️</button>
+</div>
+
+<div class="layers-panel" id="layersPanel">
+  <div class="layers-title">الطبقة:</div>
+  <button class="layer-btn active" data-type="google">قمر Google 🌍</button>
+  <button class="layer-btn" data-type="mapbox_sat">قمر Mapbox 🛰️</button>
+  <button class="layer-btn" data-type="streets">شوارع 🗺️</button>
+  <button class="layer-btn" data-type="dark">سوداء 🌑</button>
+  <button class="layer-btn" data-type="light">فاتحة ☀️</button>
+</div>
+
+<div id="measureBox" class="hidden"><div id="measureText"></div></div>
+
+<div id="locationBox" class="hidden">
+  <div class="loc-title">📍 مكانك الحالي</div>
+  <div id="locationText">...</div>
+  <button id="copyLocBtn">نسخ الإحداثيات 📋</button>
+</div>
+
+<div id="textModal" class="hidden">
+  <div class="text-modal-box">
+    <div class="text-modal-title">✍️ اكتب على الخريطة</div>
+    <input type="text" id="textInput" placeholder="اكتب هنا... مثلا: أرض الحاج أحمد" maxlength="60">
+    <div class="text-size-row">
+      <label>حجم الخط:</label>
+      <button class="size-btn" data-size="14">صغير</button>
+      <button class="size-btn active" data-size="20">وسط</button>
+      <button class="size-btn" data-size="28">كبير</button>
+    </div>
+    <div class="text-color-row">
+      <label>اللون:</label>
+      <button class="color-btn active" data-color="#FF0000" style="background:#FF0000"></button>
+      <button class="color-btn" data-color="#000000" style="background:#000"></button>
+      <button class="color-btn" data-color="#FFFFFF" style="background:#fff; border:1px solid #ccc"></button>
+      <button class="color-btn" data-color="#FFFF00" style="background:#FFFF00"></button>
+      <button class="color-btn" data-color="#2563eb" style="background:#2563eb"></button>
+    </div>
+    <div class="text-modal-btns">
+      <button id="saveTextBtn" class="btn-green">حفظ ✅</button>
+      <button id="cancelTextBtn" class="btn-gray">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="editTextModal" class="hidden">
+  <div class="text-modal-box">
+    <div class="text-modal-title">✍️ تعديل الكتابة</div>
+    <div id="editTextPreview" class="edit-preview"></div>
+    <input type="text" id="editTextInput" maxlength="60">
+    <div class="text-modal-btns">
+      <button id="updateTextBtn" class="btn-blue">تعديل ✏️</button>
+      <button id="deleteTextBtn" class="btn-red">مسح 🗑️</button>
+      <button id="closeEditTextBtn" class="btn-gray">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-actions">
+  <button id="exportTxtBtn" class="btn-green">تصدير TXT 📄</button>
+  <button id="exportKmZBtn" class="btn-blue">تصدير KMZ 📥</button>
+  <button id="exportPdfBtn" class="btn-orange">تحميل PDF 📑</button>
+  <button id="clearBtn" class="btn-red">مسح الكل 🗑️</button>
+  <button id="locateBtn" class="btn-black">مكاني 📍</button>
+</div>
+<!-- شريط الكتابة الجديد - ثابت تحت -->
+<div id="textBar" class="hidden" style="position:fixed; bottom:165px; left:8px; right:8px; z-index:9999; background:white; padding:10px; border-radius:14px; box-shadow:0 5px 20px rgba(0,0,0,0.3); display:flex; gap:8px;">
+  <input id="textBarInput" type="text" placeholder="اكتب هنا... مثال: أرض الحاج أحمد" style="flex:1; padding:12px; font-size:16px; border:2px solid #2563eb; border-radius:10px; outline:none;">
+  <button id="textBarSave" style="background:#16a34a; color:white; border:none; padding:0 16px; border-radius:10px; font-weight:bold;">حفظ ✅</button>
+  <button id="textBarCancel" style="background:#ef4444; color:white; border:none; padding:0 12px; border-radius:10px; font-weight:bold;">✕</button>
+</div>
+
+<div class="logo">Earth Pro 3D | Eng: Mohamed Kandiel 🌍</div>
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.js"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.4.2/mapbox-gl-draw.js"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js"></script>
+
+
+<script>
+  // شيل بادج Netlify لو ظهرت
+  setInterval(function(){
+    document.querySelectorAll('a[href*="netlify"], div[class*="netlify"]').forEach(function(el){ el.remove(); });
+  }, 500);
+</script>
+</body>
+
+
+</body>
+</html>

@@ -1,0 +1,163 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; touch-action: none; }
+
+.profile-card { position: absolute; top: 12px; left: 12px; z-index: 20; display: flex; align-items: center; gap: 10px; background: rgba(17,17,17,0.92); color: white; padding: 6px 12px 6px 6px; border-radius: 50px; box-shadow: 0 4px 16px rgba(0,0,0,0.35); cursor: default; max-width: 280px; }
+.profile-img-wrap { position: relative; flex-shrink: 0; }
+.profile-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #2563eb; display: block; background: #2563eb; }
+.profile-info { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.profile-name { font-weight: bold; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-role { font-size: 11px; color: #a5f3fc; }
+.profile-badge { background: #facc15; color: #111; font-size: 10px; font-weight: bold; padding: 3px 7px; border-radius: 20px; flex-shrink: 0; }
+.profile-fallback { width: 42px; height: 42px; border-radius: 50%; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; border: 2px solid white; }
+
+#geocoder { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10; width: 340px; max-width: 90vw; }
+#geocoder .mapboxgl-ctrl-geocoder { width: 100%; min-width: 100%; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); font-size: 15px; }
+#langBtn { position: absolute; bottom: 14px; right: 12px; z-index: 11; background: #111; color: white; border: none; padding: 12px 18px; border-radius: 12px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.3); font-size: 14px; min-height: 44px; }
+#layersToggleBtn { display: none; position: absolute; top: 12px; right: 12px; z-index: 12; background: #111; color: white; border: none; padding: 11px 14px; border-radius: 12px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.3); min-height: 44px; }
+
+.top-controls { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); margin-top: 52px; display: flex; gap: 8px; z-index: 10; background: white; padding: 6px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); max-width: 94vw; overflow-x: auto; white-space: nowrap; }
+.top-controls button { border: none; background: #f1f1f1; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 14px; min-height: 40px; flex-shrink: 0; }
+.top-controls button.active { background: #2563eb; color: white; }
+#btnText.active { background: #16a34a; color: white; }
+
+.layers-panel { position: absolute; top: 12px; right: 12px; z-index: 10; background: white; padding: 12px; border-radius: 14px; width: 170px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 8px; }
+.layers-title { font-weight: bold; font-size: 15px; text-align: center; }
+.layer-btn { border: 1px solid #e5e5e5; background: #f9f9f9; padding: 11px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 14px; text-align: center; min-height: 44px; }
+.layer-btn.active { background: #111; color: white; border-color: #111; }
+
+.mapboxgl-ctrl-top-left { top: 72px !important; left: 12px !important; }
+.mapboxgl-ctrl-top-left .mapboxgl-ctrl-group { box-shadow: 0 4px 16px rgba(0,0,0,0.25); border-radius: 12px; overflow: hidden; }
+.mapboxgl-ctrl-draw-btn { width: 44px !important; height: 44px !important; }
+
+/* صندوق القياس - فوق زراير التصدير */
+#measureBox { position: absolute; bottom: 290px; left: 12px; z-index: 10; background: white; color: #111; padding: 12px 16px; border-radius: 14px; font-weight: bold; font-size: 15px; line-height: 1.9; box-shadow: 0 4px 16px rgba(0,0,0,0.3); min-width: 220px; max-width: 320px; max-height: 220px; overflow-y: auto; }
+#measureBox.hidden { display: none; }
+/* صندوق المكان - جنب صندوق القياس مش فوقه */
+#locationBox { position: absolute; bottom: 290px; left: 340px; z-index: 10; background: #111; color: white; padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 4px 16px rgba(0,0,0,0.3); width: 230px; max-width: 86vw; }
+#locationBox.hidden { display: none; }
+.loc-title { font-weight: bold; margin-bottom: 6px; font-size: 15px; }
+#copyLocBtn { margin-top: 8px; width: 100%; border: none; background: #2563eb; color: white; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; min-height: 44px; }
+
+#textModal, #editTextModal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+#textModal.hidden, #editTextModal.hidden { display: none; }
+.text-modal-box { background: white; width: 100%; max-width: 380px; padding: 20px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.text-modal-title { font-weight: bold; font-size: 18px; text-align: center; margin-bottom: 14px; }
+.text-modal-box input[type="text"] { width: 100%; padding: 13px; border: 2px solid #e5e5e5; border-radius: 12px; font-size: 16px; outline: none; }
+.text-modal-box input[type="text"]:focus { border-color: #2563eb; }
+.text-size-row, .text-color-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.text-size-row label, .text-color-row label { font-weight: bold; font-size: 14px; }
+.size-btn { border: 1px solid #ddd; background: #f5f5f5; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+.size-btn.active { background: #111; color: white; }
+.color-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.color-btn.active { border-color: #111; transform: scale(1.15); }
+.text-modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+.text-modal-btns button { flex: 1; border: none; padding: 12px; border-radius: 12px; font-weight: bold; color: white; cursor: pointer; min-height: 46px; }
+.btn-green { background: #16a34a; }
+.btn-blue { background: #2563eb; }
+.btn-red { background: #dc2626; }
+.btn-gray { background: #6b7280 !important; }
+.edit-preview { text-align: center; font-weight: bold; padding: 12px; background: #f5f5f5; border-radius: 10px; margin-bottom: 10px; font-size: 20px; }
+
+.bottom-actions { position: absolute; bottom: 14px; left: 12px; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
+.bottom-actions button { border: none; padding: 11px 16px; border-radius: 12px; font-weight: bold; cursor: pointer; color: white; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.25); min-height: 44px; }
+.btn-blue { background: #2563eb; }
+.btn-green { background: #16a34a; }
+.btn-red { background: #dc2626; }
+.btn-black { background: #111; }
+.btn-orange { background: #ea580c; }
+.logo { position: absolute; top: 12px; right: 200px; z-index: 9; background: #111; color: white; padding: 8px 14px; border-radius: 10px; font-weight: bold; font-size: 14px; }
+
+@media (max-width: 768px) {
+  .profile-card { top: 8px; left: 8px; padding: 4px 8px 4px 4px; gap: 6px; max-width: 200px; }
+  .profile-img, .profile-fallback { width: 34px; height: 34px; }
+  .profile-name { font-size: 11px; }
+  .profile-role { font-size: 9px; }
+  .profile-badge { display: none; }
+  #layersToggleBtn { display: block; top: 8px; right: 8px; padding: 10px 12px; font-size: 13px; }
+  .layers-panel { display: none; top: 56px; right: 8px; width: 160px; padding: 10px; }
+  .layers-panel.open { display: flex; }
+  #geocoder { top: 56px; left: 8px; right: 8px; transform: none; width: auto; max-width: none; }
+  #geocoder .mapboxgl-ctrl-geocoder { font-size: 14px; min-height: 40px; }
+  .top-controls { top: 104px; margin-top: 0; padding: 4px; gap: 4px; left: 8px; right: 8px; transform: none; max-width: none; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .top-controls::-webkit-scrollbar { display: none; }
+  .top-controls button { padding: 8px 10px; font-size: 12px; min-height: 38px; }
+  .mapboxgl-ctrl-top-left { top: 152px !important; left: 8px !important; }
+  .mapboxgl-ctrl-draw-btn { width: 42px !important; height: 42px !important; }
+  .logo { display: none; }
+
+  /* صندوق القياس: أصغر وفوق الزراير */
+  #measureBox { bottom: 168px; left: 8px; right: 8px; min-width: 0; max-width: none; max-height: 110px; font-size: 13px; padding: 10px 12px; line-height: 1.7; }
+  #locationBox { bottom: 288px; left: 8px; right: 8px; width: auto; }
+
+  /* زراير اللي تحت: صفين بدل صف واحد مقصوص */
+  .bottom-actions { left: 8px; right: 8px; bottom: 8px; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; padding-bottom: 2px; }
+  .bottom-actions button { flex: 1 1 30%; flex-shrink: 0; padding: 11px 8px; font-size: 13px; white-space: nowrap; min-width: 0; }
+
+  #langBtn { bottom: 132px; right: 8px; padding: 10px 14px; font-size: 13px; min-height: 40px; }
+}
+@media (max-width: 380px) {
+  .top-controls button { font-size: 11px; padding: 7px 8px; }
+  #measureBox { font-size: 12px; max-height: 100px; bottom: 176px; }
+  .profile-name { font-size: 10px; }
+  .bottom-actions button { flex: 1 1 45%; }
+}
+/* إصلاح صندوق الكتابة على الموبايل */
+#textModal, #editTextModal {
+  position: fixed !important;
+  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  background: rgba(0,0,0,0.6) !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: 70px 12px 12px 12px !important;
+  overflow-y: auto !important;
+}
+#textModal.hidden, #editTextModal.hidden { display: none !important; }
+
+.text-modal-box {
+  width: 100% !important;
+  max-width: 380px !important;
+  background: white !important;
+  padding: 18px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4) !important;
+  margin-top: 0 !important;
+}
+.text-modal-box input[type="text"] {
+  width: 100% !important;
+  padding: 14px !important;
+  font-size: 17px !important;
+  border: 2px solid #2563eb !important;
+}
+
+/* انقل زرار اللغة فوق جنب الطبقات */
+#langBtn {
+  top: 10px !important;
+  bottom: auto !important;
+  right: 90px !important;
+  padding: 9px 12px !important;
+  font-size: 12px !important;
+  min-height: 38px !important;
+  z-index: 1000 !important;
+}
+
+
+
+#textBar.hidden { display: none !important; }
+#textBar { display: flex !important; }
+
+
+
+
+/* إخفاء بادج Netlify نهائياً */
+.netlify-badge, 
+div[class*="netlify"], 
+a[href*="netlify.app"], 
+iframe[src*="netlify"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

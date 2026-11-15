@@ -123,6 +123,24 @@
 </script>
 </body>
 
-
+<script>
+  // قفل كارت الإحداثيات لما تدوس في أي حتة في الخريطة
+  document.addEventListener('click', function(e){
+    // لو دوست على زرار مكاني سيبه يفتح
+    if(e.target.closest('button') && e.target.textContent.includes('مكاني')) return;
+    // لو دوست بره الكارت، اقفله
+    var card = document.querySelector('div[style*="position: absolute"], div[style*="position:fixed"]');
+    // الحل الأكيد: أي كارت فيه كلمة "مكانك الحالي"
+    document.querySelectorAll('div').forEach(function(div){
+      if(div.textContent.includes('مكانك الحالي') && !div.contains(e.target)){
+        // لو الدوسة كانت بره الكارت خالص
+        if(!e.target.closest('div') || !e.target.closest('div').textContent.includes('مكانك الحالي')){
+          div.style.display = 'none';
+        }
+      }
+    });
+  });
+</script>
+</body>
 </body>
 </html>

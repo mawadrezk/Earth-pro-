@@ -41,8 +41,7 @@ const TEXT_STORAGE = 'earthProTexts_v1';
 function saveTexts() { try { localStorage.setItem(TEXT_STORAGE, JSON.stringify(textAnnotations)); } catch(e) {} }
 function loadTexts() { try { const s = localStorage.getItem(TEXT_STORAGE); if (!s) return; textAnnotations = JSON.parse(s) || []; } catch(e) { textAnnotations = []; } }
 
-// ---------- ستايل الرسم - سميك وواضح على القمر ----------
-// حشو أصفر فسفوري + حدود حمرا سميكة = بيبان على أي أرض
+// ---------- ستايل الرسم ----------
 const DRAW_STYLES = [
   { id: 'gl-draw-polygon-fill-inactive', type: 'fill', filter: ['all', ['==', 'active', 'false'], ['==', '$type', 'Polygon'], ['!=', 'mode', 'static']], paint: { 'fill-color': '#FFFF00', 'fill-outline-color': '#FFFF00', 'fill-opacity': 0.35 } },
   { id: 'gl-draw-polygon-fill-active', type: 'fill', filter: ['all', ['==', 'active', 'true'], ['==', '$type', 'Polygon']], paint: { 'fill-color': '#FFFF00', 'fill-outline-color': '#FFFF00', 'fill-opacity': 0.35 } },
@@ -62,20 +61,10 @@ const DRAW_STYLES = [
   { id: 'gl-draw-polygon-midpoint', type: 'circle', filter: ['all', ['==', '$type', 'Point'], ['==', 'meta', 'midpoint']], paint: { 'circle-radius': 5, 'circle-color': '#FFFF00', 'circle-stroke-width': 2, 'circle-stroke-color': '#FF0000' } }
 ];
 
-// ---------- ترتيب الطبقات ----------
-// جوجل تفضل فوق الخلفية البيضاء، والرسم بس يطلع فوق جوجل
-// لو نقلنا جوجل تحت الخلفية، الخلفية البيضاء هتغطي القمر
 function bringDrawToTop() {
   if (!map || !map.getStyle()) return;
   try {
-    const drawLayers = [
-      'gl-draw-polygon-fill-inactive','gl-draw-polygon-fill-active','gl-draw-polygon-fill-static',
-      'gl-draw-polygon-stroke-inactive','gl-draw-polygon-stroke-active','gl-draw-polygon-stroke-static',
-      'gl-draw-line-inactive','gl-draw-line-active','gl-draw-line-static',
-      'gl-draw-polygon-midpoint','gl-draw-polygon-and-line-vertex-inactive',
-      'gl-draw-polygon-and-line-vertex-active','gl-draw-point-inactive',
-      'gl-draw-point-active','gl-draw-point-static','gl-draw-point-point-stroke-inactive'
-    ];
+    const drawLayers = ['gl-draw-polygon-fill-inactive','gl-draw-polygon-fill-active','gl-draw-polygon-fill-static','gl-draw-polygon-stroke-inactive','gl-draw-polygon-stroke-active','gl-draw-polygon-stroke-static','gl-draw-line-inactive','gl-draw-line-active','gl-draw-line-static','gl-draw-polygon-midpoint','gl-draw-polygon-and-line-vertex-inactive','gl-draw-polygon-and-line-vertex-active','gl-draw-point-inactive','gl-draw-point-active','gl-draw-point-static','gl-draw-point-point-stroke-inactive'];
     drawLayers.forEach(id => { if (map.getLayer(id)) map.moveLayer(id); });
     ['measure-labels','text-annotations','user-point'].forEach(id => { if (map.getLayer(id)) map.moveLayer(id); });
   } catch(e) {}
@@ -97,6 +86,25 @@ function addTextAnnotation(text, lng, lat) {
   saveTexts(); renderTexts();
 }
 
+// ---------- كارت الإحداثيات - دوال الفتح والقفل في مكان واحد ----------
+function isLocationBoxOpen() {
+  const box = document.getElementById('locationBox');
+  if (!box) return false;
+  return !box.classList.contains('hidden') && box.style.display !== 'none';
+}
+function openLocationBox() {
+  const box = document.getElementById('locationBox');
+  if (!box) return;
+  box.classList.remove('hidden');
+  box.style.display = 'block';
+}
+function closeLocationBox() {
+  const box = document.getElementById('locationBox');
+  if (!box) return;
+  box.classList.add('hidden');
+  box.style.display = 'none';
+}
+
 function toggleTextMode() {
   textMode = !textMode;
   const btn = document.getElementById('btnText');
@@ -108,12 +116,11 @@ function toggleTextMode() {
     map.getCanvas().style.cursor = 'crosshair';
     const lp = document.getElementById('layersPanel');
     if (lp) lp.classList.remove('open');
-    if (bar) bar.classList.remove('hidden');
-    // من غير setTimeout عشان الكيبورد يفتح
+    if (bar) { bar.classList.remove('hidden'); bar.style.display = 'flex'; }
     if (input) input.focus();
   } else {
     map.getCanvas().style.cursor = '';
-    if (bar) bar.classList.add('hidden');
+    if (bar) { bar.classList.add('hidden'); bar.style.display = 'none'; }
   }
 }
 
@@ -131,7 +138,6 @@ function formatLength(lenKm) {
   return isAr ? `${lenKm.toFixed(2)} كم` : `${lenKm.toFixed(2)} km`;
 }
 
-// ---------- الحفظ - كل جهاز لوحده ----------
 const STORAGE_KEY = 'earthProDraw_v1';
 const STORAGE_LAYER = 'earthProLayer_v2';
 const STORAGE_VIEW = 'earthProView_v1';
@@ -167,7 +173,6 @@ if (layersToggleBtn && layersPanel) {
   document.getElementById('map').addEventListener('click', () => { if (window.innerWidth <= 768) layersPanel.classList.remove('open'); });
 }
 
-// الوضع الافتراضي: قمر جوجل دايما لأي مستخدم جديد
 let savedLayer = 'google', savedView = null;
 try { savedLayer = localStorage.getItem(STORAGE_LAYER) || 'google'; const v = localStorage.getItem(STORAGE_VIEW); if (v) savedView = JSON.parse(v); } catch(e) {}
 currentLayerType = savedLayer;
@@ -240,26 +245,48 @@ function refreshMeasure() { updateMeasure(); updateMeasureLabels(); saveDrawDebo
 
 function updateLocationBox() {
   const box = document.getElementById('locationBox'); const txt = document.getElementById('locationText');
-  if (!userLocation) { box.classList.add('hidden'); return; }
-  box.classList.remove('hidden'); const isAr = currentLang === 'ar';
+  if (!box || !txt) return;
+  if (!userLocation) { closeLocationBox(); return; }
+  const isAr = currentLang === 'ar';
   const lng = userLocation[0].toFixed(6); const lat = userLocation[1].toFixed(6);
   const googleLink = `https://www.google.com/maps?q=${lat},${lng}`;
   txt.innerHTML = isAr ? `خط العرض: ${lat}<br>خط الطول: ${lng}<br>دقة الـ GPS: ${Math.round(userAccuracy)} متر<br><a href="${googleLink}" target="_blank" style="color:#60a5fa;">افتح في Google Maps ↗</a>` : `Lat: ${lat}<br>Lng: ${lng}<br>Accuracy: ${Math.round(userAccuracy)} m<br><a href="${googleLink}" target="_blank" style="color:#60a5fa;">Open in Google Maps ↗</a>`;
+  // متفتحش لوحدها لو المستخدم قفلها بإيده - الفتح بس من زرار مكاني
 }
 
 function setupLocation() {
   geolocate = new mapboxgl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserHeading: true, showAccuracyCircle: true });
   map.addControl(geolocate);
   geolocate.on('geolocate', (e) => {
-    userLocation = [e.coords.longitude, e.coords.latitude]; userAccuracy = e.coords.accuracy; updateLocationBox();
+    userLocation = [e.coords.longitude, e.coords.latitude]; userAccuracy = e.coords.accuracy; updateLocationBox(); openLocationBox();
     map.flyTo({ center: userLocation, zoom: 16, pitch: is3D ? 60 : 0, duration: 1500 });
     if (map.getSource('user-point')) { map.getSource('user-point').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: userLocation }, properties: {} }] }); }
     else { map.addSource('user-point', { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: userLocation }, properties: {} }] } }); map.addLayer({ id: 'user-point', type: 'circle', source: 'user-point', paint: { 'circle-radius': 9, 'circle-color': '#2563eb', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } }); }
     bringDrawToTop();
   });
   geolocate.on('error', () => { alert(currentLang === 'ar' ? 'اسمح للمتصفح يوصل لمكانك 📍' : 'Please allow location access 📍'); });
-  document.getElementById('locateBtn').addEventListener('click', () => { geolocate.trigger(); });
-  document.getElementById('copyLocBtn').addEventListener('click', () => { if (!userLocation) return; const str = `${userLocation[1].toFixed(6)}, ${userLocation[0].toFixed(6)}`; navigator.clipboard.writeText(str).then(() => { alert(currentLang === 'ar' ? 'اتنسخ ✅: ' + str : 'Copied ✅: ' + str); }); });
+
+  // زرار مكاني - واحد بس هنا، Toggle: لو مفتوح اقفله، لو مقفول افتحه وجيب المكان
+  const locateBtn = document.getElementById('locateBtn');
+  if (locateBtn) {
+    locateBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isLocationBoxOpen()) { closeLocationBox(); return; }
+      if (geolocate) geolocate.trigger();
+      else openLocationBox();
+    });
+  }
+
+  // زرار X جوه الكارت - واحد بس هنا
+  const closeBtn = document.getElementById('closeLocBtn');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeLocationBox(); });
+  }
+
+  const copyBtn = document.getElementById('copyLocBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', (e) => { e.stopPropagation(); if (!userLocation) return; const str = `${userLocation[1].toFixed(6)}, ${userLocation[0].toFixed(6)}`; navigator.clipboard.writeText(str).then(() => { alert(currentLang === 'ar' ? 'اتنسخ ✅: ' + str : 'Copied ✅: ' + str); }); });
+  }
 }
 
 function switchLayer(btn) {
@@ -357,7 +384,6 @@ function exportPDF() {
   }
   let locHtml = '';
   if (userLocation) { locHtml = `<div class="loc-box"><b>📍 مكانك الحالي:</b> ${userLocation[1].toFixed(6)}, ${userLocation[0].toFixed(6)}<br><a href="https://www.google.com/maps?q=${userLocation[1].toFixed(6)},${userLocation[0].toFixed(6)}">فتح في Google Maps ↗</a></div>`; }
-  // PDF: خد صورة البروفايل من اللي معروضة في الصفحة نفسها عشان تظهر في النافذة الجديدة
   const currentProfileSrc = document.getElementById('profileImg') ? document.getElementById('profileImg').src : 'profile.jpg';
   let profileImgHtml = `<img src="${currentProfileSrc}" class="pdf-profile-img" onerror="this.style.display='none'">`;
   const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير - Eng: Mohamed Kandiel</title><style>*{font-family:'Segoe UI',Tahoma,sans-serif;box-sizing:border-box}body{padding:24px;color:#111}.header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #111;padding-bottom:14px;margin-bottom:16px}.pdf-profile-img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #2563eb}.header-info h1{margin:0;font-size:22px}.header-info p{margin:4px 0 0;color:#555;font-size:13px}.map-img{width:100%;border-radius:12px;border:1px solid #ddd;margin:12px 0;max-height:420px;object-fit:cover}.summary{display:flex;gap:12px;margin:14px 0}.summary-card{flex:1;background:#f8f8f8;border-radius:12px;padding:14px;text-align:center}.summary-card b{font-size:20px;display:block}.summary-card span{font-size:13px;color:#555}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #ddd;padding:10px;text-align:right;font-size:14px}th{background:#111;color:white}tr:nth-child(even){background:#f9f9f9}h3{margin-top:22px}.loc-box{background:#111;color:white;padding:12px 16px;border-radius:12px;margin:12px 0;font-size:14px;line-height:1.8}.loc-box a{color:#60a5fa}.footer{margin-top:24px;padding-top:12px;border-top:1px solid #ddd;text-align:center;font-size:12px;color:#777}.print-btn{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2563eb;color:white;border:none;padding:14px 28px;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.3);z-index:999}@media print{.print-btn{display:none}body{padding:0}}</style></head><body><div class="header">${profileImgHtml}<div class="header-info"><h1>تقرير Earth Pro 3D 🌍</h1><p>إعداد: <b>Eng: Mohamed Kandiel</b> - GIS Engineer</p><p>${dateStr}</p></div></div>${mapImg ? `<img src="${mapImg}" class="map-img">` : ''}<div class="summary"><div class="summary-card"><b>${data.features.length}</b><span>عدد الأشكال</span></div><div class="summary-card"><b>${Math.round(totalArea).toLocaleString('en-US')} م²</b><span>إجمالي المساحة بالمتر</span></div><div class="summary-card"><b>${totalFeddan.toFixed(2)} فدان</b><span>إجمالي المساحة بالفدان</span></div><div class="summary-card"><b>${textAnnotations.length}</b><span>عدد الكتابات</span></div></div>${locHtml}<h3>📐 تفاصيل الرسم</h3><table><thead><tr><th>#</th><th>النوع</th><th>المساحة / الطول</th><th>التفاصيل</th></tr></thead><tbody>${rowsHtml}</tbody></table>${textsHtml}<div class="footer">تم إنشاء التقرير من Earth Pro 3D | Eng: Mohamed Kandiel - GIS Engineer<br>${new Date().toLocaleString('ar-EG')}</div><button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></body></html>`;
@@ -383,7 +409,6 @@ map.on('load', () => {
   document.getElementById('btnTilt').addEventListener('click', () => { map.easeTo({ bearing: map.getBearing() + 45, pitch: 60, duration: 800 }); });
   document.getElementById('btnText').addEventListener('click', toggleTextMode);
 
-  // شريط الكتابة الجديد - زراير الحفظ والإلغاء
   document.getElementById('textBarSave').addEventListener('click', () => {
     const input = document.getElementById('textBarInput');
     const txt = input.value.trim();
@@ -409,7 +434,6 @@ map.on('load', () => {
       }
       return;
     }
-    // في وضع الكتابة: دوسة على الخريطة = حدد المكان بس، والكتابة في الشريط اللي تحت
     pendingTextCoord = e.lngLat;
     const input = document.getElementById('textBarInput');
     if (input) input.focus();

@@ -106,23 +106,6 @@
 </div>
 
 <div class="logo">Earth Pro 3D | Eng: Mohamed Kandiel 🌍</div>
-
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.js"></script>
-<script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.4.2/mapbox-gl-draw.js"></script>
-<script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="app.js"></script>
-
-
-<script>
-  // شيل بادج Netlify لو ظهرت
-  setInterval(function(){
-    document.querySelectorAll('a[href*="netlify"], div[class*="netlify"]').forEach(function(el){ el.remove(); });
-  }, 500);
-</script>
-</body>
-
 <script>
   // قفل كارت الإحداثيات لما تدوس في أي حتة في الخريطة
   document.addEventListener('click', function(e){
@@ -141,6 +124,26 @@
     });
   });
 </script>
+
+
+  
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.js"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.4.2/mapbox-gl-draw.js"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js"></script>
+
+
+<script>
+  // شيل بادج Netlify لو ظهرت
+  setInterval(function(){
+    document.querySelectorAll('a[href*="netlify"], div[class*="netlify"]').forEach(function(el){ el.remove(); });
+  }, 500);
+</script>
+</body>
+
+
 </body>
 </body>
 </html>

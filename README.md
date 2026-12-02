@@ -1,5 +1,5 @@
 <h1 align="center">🌍 Earth Pro 3D</h1>
-<p align="center"><b>A browser-based survey map: measure lengths and areas, switch basemaps, view 3D buildings, annotate, and export your work.</b><br>خريطة ويب للقياس والرسم مع طبقات متعددة وتصدير KMZ وPDF</p>
+<p align="center"><b>A browser-based survey map: measure lengths and areas, switch basemaps, view 3D buildings, annotate, and export your work.</b></p>
 
 <p align="center">
   <a href="https://mawadrezk.github.io/Earth-pro-/"><img src="https://img.shields.io/badge/Live_Demo-Open_the_map-1976d2?style=for-the-badge&logo=googleearth&logoColor=white" alt="Live demo"></a>

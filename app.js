@@ -23,7 +23,7 @@ const AUTHOR_TITLE = 'GIS Engineer';
 })();
 
 // ---------- المتغيرات ----------
-let currentLang = 'ar';
+let currentLang = 'en';
 let draw = null, geocoder = null, geolocate = null;
 let is3D = false, currentLayerType = 'google', isSwitching = false;
 let drawAdded = false;
@@ -160,7 +160,7 @@ function clearSavedDraw() { localStorage.removeItem(STORAGE_KEY); localStorage.r
 function applyLang() {
   const isAr = currentLang === 'ar';
   document.documentElement.lang = currentLang; document.documentElement.dir = isAr ? 'rtl' : 'ltr'; document.body.dir = isAr ? 'rtl' : 'ltr';
-  document.querySelectorAll('[data-ar]').forEach(el => { el.textContent = isAr ? el.dataset.ar : el.dataset.en; });
+  if (window.__i18nSet) window.__i18nSet(currentLang); document.querySelectorAll('[data-ar]').forEach(el => { el.textContent = isAr ? el.dataset.ar : el.dataset.en; });
   const langBtn = document.getElementById('langBtn'); if (langBtn) langBtn.textContent = isAr ? 'EN 🇺🇸' : 'عربي 🇪🇬';
   if (geocoder) geocoder.setLanguage(currentLang); updateMeasure(); updateLocationBox();
 }

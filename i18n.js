@@ -169,6 +169,11 @@
   window.alert = function (m) { return _alert.call(window, lang === 'en' ? tr(String(m)) : m); };
   window.confirm = function (m) { return _confirm.call(window, lang === 'en' ? tr(String(m)) : m); };
   function init() {
+    try {
+      var st = document.createElement('style');
+      st.textContent = '#searchBox{width:200px!important}#langBtn{top:auto!important;right:auto!important;bottom:14px!important;left:50%!important;transform:translateX(-50%)!important}';
+      document.head.appendChild(st);
+    } catch (e) {}
     if (!NOBTN) {
       btn = document.createElement('button');
       btn.id = 'langToggle'; btn.type = 'button'; btn.title = 'Language';

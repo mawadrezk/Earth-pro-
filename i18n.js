@@ -72,6 +72,7 @@
     'اسمح للمتصفح يوصل لمكانك': 'Please allow location access'
   };
   var PH = [
+    [/قمر (Google|Mapbox)/g, '$1 satellite'],
     [/تم تحميل (\d+) خدمة حقيقية من الرياض/g, 'Loaded $1 real services in Riyadh'],
     [/(?<![\u0600-\u06FF])عدد الخدمات المعروضة:/g, 'Services shown:'],
     [/(?<![\u0600-\u06FF])طول الخط:/g, 'Line length:'],
